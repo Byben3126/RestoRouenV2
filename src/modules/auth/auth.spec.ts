@@ -1,5 +1,7 @@
 import { MikroORM, RequestContext } from '@mikro-orm/core';
+import { hashSync } from 'bcryptjs';
 import { APIError } from 'better-auth/api';
+import { verifyPassword } from 'better-auth/crypto';
 
 import { EmailService } from '../../infrastructure/onesignal/email.service';
 import {
@@ -87,6 +89,28 @@ describe('auth', () => {
       });
 
       expect(emailService.sendTemplate).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Vérification du mot de passe ────────────────────────────────────────────
+
+  describe('password verification', () => {
+    const verify = options.emailAndPassword.password.verify;
+
+    it('checks the bcrypt hashes migrated from the V1 with bcrypt', async () => {
+      // passlib (API V1) écrit des hash $2b$
+      const hash = hashSync('secret', 4).replace(/^\$2a\$/, '$2b$');
+
+      await expect(verify({ hash, password: 'secret' })).resolves.toBe(true);
+      await expect(verify({ hash, password: 'wrong' })).resolves.toBe(false);
+      expect(verifyPassword).not.toHaveBeenCalled();
+    });
+
+    it('leaves the other hashes to the scrypt check of Better Auth', async () => {
+      jest.mocked(verifyPassword).mockResolvedValue(true);
+
+      await expect(verify({ hash: 'salt:key', password: 'secret' })).resolves.toBe(true);
+      expect(verifyPassword).toHaveBeenCalledWith({ hash: 'salt:key', password: 'secret' });
     });
   });
 

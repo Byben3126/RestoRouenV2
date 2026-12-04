@@ -1,9 +1,11 @@
 import { Logger } from '@nestjs/common';
 
 import { MikroORM, RequestContext } from '@mikro-orm/core';
+import { compare } from 'bcryptjs';
 import { betterAuth } from 'better-auth';
 import { mikroOrmAdapter } from 'better-auth-mikro-orm';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { verifyPassword } from 'better-auth/crypto';
 import { admin, bearer, emailOTP, openAPI } from 'better-auth/plugins';
 
 import type { EmailService } from '../../infrastructure/onesignal/email.service';
@@ -47,6 +49,12 @@ export const auth = (orm: MikroORM, services?: AuthServices) =>
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
+      // Les comptes migrés de l'API V1 gardent leur hash bcrypt ($2b$…) ; les autres sont en scrypt.
+      // Les nouveaux mots de passe sont toujours hachés en scrypt (hash par défaut de Better Auth).
+      password: {
+        verify: ({ hash, password }) =>
+          hash.startsWith('$2') ? compare(password, hash) : verifyPassword({ hash, password }),
+      },
       sendResetPassword: ({ user, url }) => {
         void services?.emailService.sendTemplate(user.email, RESET_PASSWORD_TEMPLATE, { url });
         return Promise.resolve();

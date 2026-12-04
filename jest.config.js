@@ -18,5 +18,6 @@ module.exports = {
     '^better-auth-mikro-orm$': '<rootDir>/modules/auth/__mocks__/better-auth-mikro-orm.js',
     '^better-auth/plugins$': '<rootDir>/modules/auth/__mocks__/better-auth-plugins.js',
     '^better-auth/node$': '<rootDir>/modules/auth/__mocks__/better-auth-node.js',
+    '^better-auth/crypto$': '<rootDir>/modules/auth/__mocks__/better-auth-crypto.js',
   },
 };
