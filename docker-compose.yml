@@ -61,6 +61,8 @@ services:
       S3_BUCKET: ${S3_BUCKET}
       ONESIGNAL_APP_ID: ${ONESIGNAL_APP_ID}
       ONESIGNAL_REST_API_KEY: ${ONESIGNAL_REST_API_KEY}
+      HUBRISE_CLIENT_ID: ${HUBRISE_CLIENT_ID}
+      HUBRISE_CLIENT_SECRET: ${HUBRISE_CLIENT_SECRET}
       WALLET_P12_PASSWORD: ${WALLET_P12_PASSWORD}
     volumes:
       # Certificats Apple Wallet (pass_certificate.p12, wwdr.pem), hors git et hors image

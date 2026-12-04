@@ -52,33 +52,13 @@ jobs:
             git fetch origin
             git reset --hard origin/${{ github.ref_name }}
 
-            cat > .env << EOF
-            POSTGRES_USER=${{ secrets.POSTGRES_USER }}
-            POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD }}
-            POSTGRES_DB=${{ vars.POSTGRES_DB }}
-            API_URL=${{ vars.API_URL }}
-            FRONTEND_URL=${{ vars.FRONTEND_URL }}
-            BETTER_AUTH_SECRET=${{ secrets.BETTER_AUTH_SECRET }}
-            PORT=${{ vars.PORT_GATEWAY }}
-            GOOGLE_CLIENT_ID=${{ vars.GOOGLE_CLIENT_ID }}
-            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
-            STRIPE_SECRET_KEY=${{ secrets.STRIPE_SECRET_KEY }}
-            STRIPE_WEBHOOK_SECRET=${{ secrets.STRIPE_WEBHOOK_SECRET }}
-            STRIPE_PRODUCT_STARTER=${{ vars.STRIPE_PRODUCT_STARTER }}
-            STRIPE_PRODUCT_GROWTH=${{ vars.STRIPE_PRODUCT_GROWTH }}
-            STRIPE_PRODUCT_PRO=${{ vars.STRIPE_PRODUCT_PRO }}
-            AWS_ACCESS_KEY_ID=${{ secrets.AWS_ACCESS_KEY_ID }}
-            AWS_SECRET_ACCESS_KEY=${{ secrets.AWS_SECRET_ACCESS_KEY }}
-            AWS_REGION=${{ vars.AWS_REGION }}
-            S3_BUCKET=${{ vars.S3_BUCKET }}
-            CLOUDFRONT_DOMAIN=${{ vars.CLOUDFRONT_DOMAIN }}
-            INACTIVE_THRESHOLD_DAYS=${{ vars.INACTIVE_THRESHOLD_DAYS }}
-            COOKIE_DOMAIN=${{ vars.COOKIE_DOMAIN }}
-            EOF
+            # Le .env est maintenu à la main sur le serveur : ignoré par git, le reset ne le touche pas
+            test -f .env || { echo "Fichier .env absent du serveur : déploiement annulé"; exit 1; }
 
             echo ${{ secrets.GHCR_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker compose pull
-            docker compose up -d
+            # --remove-orphans : arrête les services retirés du compose (anciens microservices sur le port 3080)
+            docker compose up -d --remove-orphans
 
       - name: Discord notification
         uses: sarisia/actions-status-discord@v1
