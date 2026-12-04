@@ -10,8 +10,11 @@ export class OutletRepository extends EntityRepository<Outlet> {
     );
   }
 
-  /** Point de vente actif de la tablette qui présente ce token */
-  findByTabletToken(token: string): Promise<Outlet | null> {
-    return this.findOne({ tabletTokenHash: Outlet.hashTabletToken(token), isActive: true });
+  /** Point de vente actif de la tablette qui présente ce token, avec son restaurant (nom affiché) */
+  findByTabletToken(token: string) {
+    return this.findOne(
+      { tabletTokenHash: Outlet.hashTabletToken(token), isActive: true },
+      { populate: ['restaurant'] },
+    );
   }
 }

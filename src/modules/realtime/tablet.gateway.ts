@@ -8,6 +8,12 @@ import { Outlet } from '../restaurant/entities/outlet.entity';
 /** Room des tablettes d'un point de vente */
 export const outletRoom = (outletId: string) => `outlet:${outletId}`;
 
+/** Événement `outlet` envoyé à la tablette qui se connecte : de quoi afficher l'enseigne */
+export interface TabletOutletPayload {
+  restaurantName: string;
+  outletName: string;
+}
+
 /**
  * WebSocket des tablettes face au client, à côté de la caisse (namespace /tablet).
  * La tablette s'authentifie avec le token de son point de vente (`auth: { token }`).
@@ -33,6 +39,11 @@ export class TabletGateway implements OnGatewayConnection {
       return;
     }
     await client.join(outletRoom(outlet.id));
+    const info: TabletOutletPayload = {
+      restaurantName: outlet.restaurant.name,
+      outletName: outlet.name,
+    };
+    client.emit('outlet', info);
   }
 
   notifyOutlet(outletId: string, event: string, payload: unknown): void {
