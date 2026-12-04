@@ -62,6 +62,21 @@ export class OrderService {
     return { points: order.points };
   }
 
+  /** Crédite au compte connecté les points gardés en attente pour son email, s'il est vérifié */
+  async claimAllPoints(userId: string): Promise<{ points: number }> {
+    const user = await this.appUserRepository.findOne(
+      { authUser: { id: userId, emailVerified: true } },
+      { populate: ['authUser'] },
+    );
+    if (!user) return { points: 0 };
+
+    const transactions = await this.orderRepository.claimPendingForUser(
+      user.authUser.email,
+      userId,
+    );
+    return { points: transactions.reduce((sum, { amount }) => sum + amount, 0) };
+  }
+
   private async credit(orderId: string, userId: string): Promise<{ points: number }> {
     const transaction = await this.orderRepository.claimForUser(orderId, userId);
     if (!transaction) throw new ConflictException('Points not available');

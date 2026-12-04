@@ -74,6 +74,33 @@ export class OrderRepository extends EntityRepository<Order> {
     });
   }
 
+  /** Crédite au compte les points en attente de son email, sauf ceux d'une commande annulée depuis */
+  async claimPendingForUser(email: string, userId: string): Promise<PointsTransaction[]> {
+    return this.em.transactional(async (em) => {
+      // Verrouillées : deux appels en parallèle ne créditent qu'une fois
+      const pendings = await em.find(
+        PendingPoints,
+        { email },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+      await em.populate(pendings, ['order']);
+      em.remove(pendings);
+
+      const user = em.getReference(AppUser, userId);
+      const customers = em.getRepository(Customer);
+      const transactions: PointsTransaction[] = [];
+      for (const { order } of pendings) {
+        if (UNPAID_STATUSES.includes(order.status)) continue;
+        order.user = user;
+        const customer = await customers.findOrCreateLocked(user, order.restaurant);
+        transactions.push(
+          customer.addPoints(order.points, `Commande ${order.ref ?? order.hubriseOrderId}`),
+        );
+      }
+      return transactions;
+    });
+  }
+
   /** Verrouillée jusqu'à la fin de la transaction : deux récupérations en parallèle ne créditent qu'une fois */
   private findClaimable(em: EntityManager, orderId: string): Promise<Order | null> {
     return em.findOne(

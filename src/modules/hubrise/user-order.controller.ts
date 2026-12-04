@@ -16,4 +16,10 @@ export class UserOrderController {
   claimPoints(@CurrentUser() userId: string, @Body() { token }: ClaimPointsDto) {
     return this.orderService.claimPoints(token, userId);
   }
+
+  /** Crédite au compte connecté les points récupérés avec son email avant qu'il existe ou soit vérifié */
+  @Post('claim-all')
+  claimAllPoints(@CurrentUser() userId: string) {
+    return this.orderService.claimAllPoints(userId);
+  }
 }
