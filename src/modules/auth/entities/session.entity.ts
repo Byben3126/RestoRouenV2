@@ -26,6 +26,10 @@ export class Session {
   @Property({ nullable: true })
   userAgent?: string;
 
+  /** Admin connecté en tant que ce compte (plugin admin de Better Auth) ; null pour une session normale */
+  @Property({ nullable: true })
+  impersonatedBy?: string;
+
   @Index()
   @ManyToOne(() => User, { deleteRule: 'cascade' })
   user!: User;

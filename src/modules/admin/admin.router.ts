@@ -2,6 +2,7 @@ import type { MikroORM } from '@mikro-orm/core';
 import type { RecordActionResponse } from 'adminjs';
 import { Router } from 'express';
 
+import { User } from '../auth/entities/user.entity';
 import { Outlet } from '../restaurant/entities/outlet.entity';
 
 /** Router Express d'AdminJS, injecté dans AdminController */
@@ -41,9 +42,34 @@ export async function createAdminRouter(orm: MikroORM): Promise<Router> {
           },
         },
       },
+      {
+        resource: { model: User, orm },
+        options: {
+          properties: {
+            // Lien vers AdminController.impersonate, calculé par show.after comme celui de HubRise
+            impersonate: {
+              type: 'richtext',
+              isVisible: { show: true, list: false, edit: false, filter: false },
+            },
+          },
+          actions: {
+            show: {
+              after: (response: RecordActionResponse) => {
+                response.record.params.impersonate = impersonateLink(response.record.id);
+                return response;
+              },
+            },
+          },
+        },
+      },
     ],
   });
   return Router().use('/admin', AdminJSExpress.buildRouter(admin));
+}
+
+/** Connexion au Saas en tant que ce compte, par AdminController.impersonate */
+function impersonateLink(userId: string): string {
+  return `<a href="/admin/impersonate/${encodeURIComponent(userId)}">Se connecter au Saas en tant que ce compte</a>`;
 }
 
 /** Lien vers l'autorisation HubRise de l'établissement ; HubRise revient ensuite sur le callback de l'API */
