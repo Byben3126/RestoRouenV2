@@ -110,6 +110,44 @@ describe('AdminController', () => {
     });
   });
 
+  describe('impersonateMobile', () => {
+    const fromAdmin = {
+      headers: { cookie: 'better-auth.session_token=admin', 'sec-fetch-site': 'same-origin' },
+    } as unknown as Request;
+    const makeRes = () => {
+      const response = { append: jest.fn(), send: jest.fn(), type: jest.fn() };
+      response.type.mockReturnValue(response);
+      return response;
+    };
+
+    it('shows a QR code of the app link with the session token, without touching the admin session', async () => {
+      impersonateUser.mockResolvedValue({ session: { token: 'target-token' }, user: {} });
+      const response = makeRes();
+
+      await controller.impersonateMobile('user-1', fromAdmin, response as unknown as Response);
+
+      const [[sent]] = impersonateUser.mock.calls as [[{ body: object; returnHeaders?: boolean }]];
+      expect(sent.body).toEqual({ userId: 'user-1' });
+      expect(sent.returnHeaders).toBeUndefined();
+      expect(response.append).not.toHaveBeenCalled();
+      expect(response.type).toHaveBeenCalledWith('html');
+      const [[html]] = response.send.mock.calls as [[string]];
+      expect(html).toContain('href="restorouen://impersonate?token=target-token"');
+      expect(html).toContain('<svg');
+    });
+
+    it('refuses a link followed from another site', async () => {
+      const req = {
+        headers: { host: 'api.local:3080', 'sec-fetch-site': 'cross-site' },
+      } as unknown as Request;
+
+      await expect(
+        controller.impersonateMobile('user-1', req, makeRes() as unknown as Response),
+      ).rejects.toThrow(ForbiddenException);
+      expect(impersonateUser).not.toHaveBeenCalled();
+    });
+  });
+
   it('hands the request to the AdminJS router', () => {
     const req = { url: '/admin/resources/User', readableEnded: false } as Request;
 

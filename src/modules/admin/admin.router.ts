@@ -69,7 +69,8 @@ export async function createAdminRouter(orm: MikroORM): Promise<Router> {
 
 /** Connexion au Saas en tant que ce compte, par AdminController.impersonate */
 function impersonateLink(userId: string): string {
-  return `<a href="/admin/impersonate/${encodeURIComponent(userId)}">Se connecter au Saas en tant que ce compte</a>`;
+  const id = encodeURIComponent(userId);
+  return `<a href="/admin/impersonate/${id}">Se connecter au Saas en tant que ce compte</a><br><a href="/admin/impersonate-mobile/${id}">Se connecter sur l'app mobile en tant que ce compte</a>`;
 }
 
 /** Lien vers l'autorisation HubRise de l'établissement ; HubRise revient ensuite sur le callback de l'API */
