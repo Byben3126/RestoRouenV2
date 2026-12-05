@@ -30,6 +30,9 @@ export class Session {
   @Property({ nullable: true })
   impersonatedBy?: string;
 
+  @Property({ nullable: true })
+  twoFactorVerifiedAt?: Date;
+
   @Index()
   @ManyToOne(() => User, { deleteRule: 'cascade' })
   user!: User;

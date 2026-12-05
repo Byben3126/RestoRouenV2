@@ -9,11 +9,11 @@ import { OneSignalModule } from '../../infrastructure/onesignal/onesignal.module
 import { UserModule } from '../user/user.module';
 import { UserService } from '../user/user.service';
 import { auth } from './auth';
-import { Account, Session, User, Verification } from './entities';
+import { Account, Session, TwoFactor, User, Verification } from './entities';
 
 @Module({
   imports: [
-    MikroOrmModule.forFeature([User, Account, Session, Verification]),
+    MikroOrmModule.forFeature([User, Account, Session, TwoFactor, Verification]),
     BetterAuthModule.forRootAsync({
       // Services appelés par les hooks : création du compte et envoi du code par email
       imports: [UserModule, OneSignalModule],

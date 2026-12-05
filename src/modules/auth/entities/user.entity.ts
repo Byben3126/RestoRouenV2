@@ -34,6 +34,9 @@ export class User {
   @Property({ nullable: true })
   banExpires?: Date;
 
+  @Property({ default: false })
+  twoFactorEnabled: boolean = false;
+
   @Property({ onCreate: () => new Date() })
   createdAt: Date = new Date();
 

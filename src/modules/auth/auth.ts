@@ -6,7 +6,7 @@ import { betterAuth } from 'better-auth';
 import { mikroOrmAdapter } from 'better-auth-mikro-orm';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { verifyPassword } from 'better-auth/crypto';
-import { admin, bearer, emailOTP, openAPI } from 'better-auth/plugins';
+import { admin, bearer, emailOTP, openAPI, twoFactor } from 'better-auth/plugins';
 
 import type { EmailService } from '../../infrastructure/onesignal/email.service';
 import {
@@ -15,6 +15,7 @@ import {
 } from '../../infrastructure/onesignal/onesignal.constants';
 import type { UserService } from '../user/user.service';
 import { User } from './entities/user.entity';
+import { twoFactorSession } from './two-factor-session.plugin';
 
 const logger = new Logger('Auth');
 
@@ -77,10 +78,17 @@ export const auth = (orm: MikroORM, services?: AuthServices) =>
         redirectURI: `${process.env.API_URL}/auth/callback/google`,
       },
     },
+    session: {
+      additionalFields: {
+        twoFactorVerifiedAt: { type: 'date', required: false, input: false },
+      },
+    },
     // bearer : l'app React Native s'authentifie par token (header Authorization) plutôt que par cookie
     plugins: [
       admin(),
       bearer(),
+      twoFactor({ issuer: 'Resto Rouen' }),
+      twoFactorSession(orm),
       emailOTP({
         otpLength: 5,
         expiresIn: 10 * 60,

@@ -226,6 +226,19 @@ describe('auth', () => {
     });
   });
 
+  describe('two-factor authentication', () => {
+    it('enables TOTP with the Resto Rouen name in the authenticator app', () => {
+      const plugin = options.plugins.find((p) => p.id === 'two-factor') as unknown as {
+        options: { issuer: string };
+      };
+      expect(plugin.options.issuer).toBe('Resto Rouen');
+    });
+
+    it('marks the sessions that passed a code, required by the admin panel', () => {
+      expect(options.plugins.map((p) => p.id)).toContain('two-factor-session');
+    });
+  });
+
   // ── Inscription : après la création du User ─────────────────────────────────
 
   describe('after the user is created', () => {
