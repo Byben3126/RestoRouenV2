@@ -72,6 +72,8 @@ jobs:
           API_URL: http://localhost:3000
           PORT: 3000
           FRONTEND_URL: http://localhost:3000
+          # Le client Stripe est créé au démarrage et refuse une clé absente ; jamais appelé par ces tests
+          STRIPE_SECRET_KEY: sk_test_ci
 
       - name: Discord notification
         uses: sarisia/actions-status-discord@v1
