@@ -8,6 +8,7 @@ RUN npm ci
 
 COPY . .
 RUN npx nest build
+RUN npx tsc -p tsconfig.migrate.json
 
 
 # Stage 2: Runtime

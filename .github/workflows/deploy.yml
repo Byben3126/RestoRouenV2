@@ -57,6 +57,7 @@ jobs:
 
             echo ${{ secrets.GHCR_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker compose pull
+            docker compose run --rm api dist/migrate.js
             # --remove-orphans : arrête les services retirés du compose (anciens microservices sur le port 3080)
             docker compose up -d --remove-orphans
 
