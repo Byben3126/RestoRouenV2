@@ -2,6 +2,11 @@ import { Migration } from '@mikro-orm/migrations';
 
 export class Migration20261205204609 extends Migration {
   override async up(): Promise<void> {
+    const [{ exists }] = (await this.execute(
+      `select to_regclass('public.user') is not null as exists`,
+    )) as { exists: boolean }[];
+    if (exists) return;
+
     this.addSql(
       `create table "media" ("id" uuid not null, "key" varchar(255) not null, "owner_id" varchar(255) not null, "mime_type" varchar(255) null, "size" bigint null, "status" text check ("status" in ('pending', 'confirmed')) not null default 'pending', "created_at" timestamptz not null, constraint "media_pkey" primary key ("id"));`,
     );

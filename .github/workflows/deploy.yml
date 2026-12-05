@@ -38,9 +38,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     environment: ${{ inputs.environment }}
-    permissions:
-      contents: read
-      packages: read
 
     steps:
       - name: Deploy over SSH
@@ -61,7 +58,7 @@ jobs:
 
             echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker compose pull
-            docker compose run --rm api dist/migrate.js
+            docker compose run --rm -e MIKRO_ORM_CLI_USE_TS_NODE=false api node_modules/@mikro-orm/cli/cli.js migration:up --config dist/config/mikro-orm.migrate.config.js
             # --remove-orphans : arrête les services retirés du compose (anciens microservices sur le port 3080)
             docker compose up -d --remove-orphans
 
