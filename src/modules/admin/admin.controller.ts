@@ -9,6 +9,7 @@ import {
   Param,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 
@@ -19,6 +20,7 @@ import type { NextFunction, Request, Response, Router } from 'express';
 
 import type { auth } from '../auth/auth';
 import { ADMIN_ROUTER } from './admin.router';
+import { AdminTwoFactorGuard } from './guards/admin-two-factor.guard';
 
 /**
  * Requête venue d'une page de l'API elle-même (AdminJS). Sec-Fetch-Site quand le navigateur l'envoie ;
@@ -41,6 +43,7 @@ function isFromAdminPanel(req: Request): boolean {
 /** AdminJS sur /admin : le guard global de nestjs-better-auth exige une session et le rôle admin */
 @ApiExcludeController()
 @Roles(['admin'])
+@UseGuards(AdminTwoFactorGuard)
 @Controller('admin')
 export class AdminController {
   constructor(
