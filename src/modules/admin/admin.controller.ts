@@ -17,6 +17,7 @@ import { AuthService, Roles } from '@thallesp/nestjs-better-auth';
 import { APIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { NextFunction, Request, Response, Router } from 'express';
+import QRCode from 'qrcode';
 
 import type { auth } from '../auth/auth';
 import { ADMIN_ROUTER } from './admin.router';
@@ -75,6 +76,41 @@ export class AdminController {
       throw error;
     }
     res.redirect(`${process.env.FRONTEND_URL}/dashboard`);
+  }
+
+  @Get('impersonate-mobile/:userId')
+  async impersonateMobile(
+    @Param('userId') userId: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (!isFromAdminPanel(req)) throw new ForbiddenException('Open this link from the admin panel');
+
+    let token: string;
+    try {
+      const { session } = await this.authService.api.impersonateUser({
+        body: { userId },
+        headers: fromNodeHeaders(req.headers),
+      });
+      token = session.token;
+    } catch (error) {
+      if (error instanceof APIError)
+        throw new HttpException(error.body ?? error.message, error.statusCode);
+      throw error;
+    }
+
+    const link = `restorouen://impersonate?token=${encodeURIComponent(token)}`;
+    const qrCode = await QRCode.toString(link, { type: 'svg', width: 280 });
+    res.type('html').send(`<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Connexion app mobile</title></head>
+<body style="font-family: sans-serif; text-align: center; padding: 32px">
+  <h1>Se connecter sur l'app mobile</h1>
+  <p>Scanne ce QR code avec l'appareil photo du téléphone. La session dure 1 h.</p>
+  ${qrCode}
+  <p><a href="${link}">Ouvrir dans l'app</a></p>
+</body>
+</html>`);
   }
 
   @All(['', '*path'])
