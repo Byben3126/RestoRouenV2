@@ -16,6 +16,7 @@ import {
 import type { UserService } from '../user/user.service';
 import { User } from './entities/user.entity';
 import { twoFactorSession } from './two-factor-session.plugin';
+import { v1Session } from './v1-session.plugin';
 
 const logger = new Logger('Auth');
 
@@ -94,6 +95,7 @@ export const auth = (orm: MikroORM, services?: AuthServices) =>
       bearer(),
       twoFactor({ issuer: 'Resto Rouen' }),
       twoFactorSession(orm),
+      v1Session(),
       emailOTP({
         otpLength: 5,
         expiresIn: 10 * 60,

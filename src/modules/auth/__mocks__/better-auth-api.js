@@ -11,4 +11,5 @@ module.exports = {
   APIError,
   // Le middleware est la fonction elle-même : les tests peuvent l'appeler directement
   createAuthMiddleware: jest.fn((handler) => handler),
+  createAuthEndpoint: jest.fn((path, options, handler) => handler),
 };
