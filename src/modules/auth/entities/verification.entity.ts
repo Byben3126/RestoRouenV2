@@ -10,7 +10,7 @@ export class Verification {
   @Property()
   identifier!: string;
 
-  @Property()
+  @Property({ type: 'text' })
   value!: string;
 
   @Property()
