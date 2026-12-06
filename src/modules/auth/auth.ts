@@ -79,6 +79,9 @@ export const auth = (orm: MikroORM, services?: AuthServices) =>
         clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
         redirectURI: `${process.env.API_URL}/auth/callback/google`,
       },
+      apple: {
+        clientId: 'com.restorouen.app',
+      },
     },
     session: {
       additionalFields: {
