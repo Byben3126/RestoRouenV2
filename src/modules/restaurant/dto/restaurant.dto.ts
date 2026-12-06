@@ -22,7 +22,9 @@ export class RestaurantDto {
 
   @Expose()
   @Transform(({ obj }: { obj: Restaurant }) =>
-    plainToInstance(MediaDto, obj.medias ?? [], { excludeExtraneousValues: true }),
+    plainToInstance(MediaDto, obj.medias.isInitialized() ? obj.medias.getItems() : [], {
+      excludeExtraneousValues: true,
+    }),
   )
   medias!: MediaDto[];
 

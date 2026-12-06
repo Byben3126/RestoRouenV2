@@ -2,6 +2,7 @@ import {
   Collection,
   Entity,
   EntityRepositoryType,
+  ManyToMany,
   OneToMany,
   OneToOne,
   PrimaryKey,
@@ -10,7 +11,7 @@ import {
 import { randomUUID } from 'crypto';
 
 import type { Customer } from '../../customer/entities/customer.entity';
-import type { Media } from '../../media/entities/media.entity';
+import { Media } from '../../media/entities/media.entity';
 import { AppUser } from '../../user/entities/app-user.entity';
 import { RestaurantRepository } from '../repositories/restaurant.repository';
 import { Outlet } from './outlet.entity';
@@ -31,10 +32,8 @@ export class Restaurant {
   @OneToMany(() => Outlet, (outlet) => outlet.restaurant, { orderBy: { createdAt: 'asc' } })
   outlets = new Collection<Outlet>(this);
 
-  @Property({ type: 'json', nullable: true })
-  mediaIds: string[] = [];
-
-  medias?: Media[];
+  @ManyToMany(() => Media, undefined, { fixedOrder: true })
+  medias = new Collection<Media>(this);
 
   /**
    * Carte de fidélité de l'utilisateur connecté, null s'il n'en a pas.

@@ -342,7 +342,6 @@ function transform(v1: Awaited<ReturnType<typeof readV1>>, report: Report) {
       id,
       user_id: userId,
       name: r.name,
-      media_ids: '[]',
       average_rating: r.average_rating ?? 0,
       review_count: r.review_count ?? 0,
       is_active: true,
