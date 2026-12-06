@@ -51,12 +51,13 @@ export class RestaurantRepository extends EntityRepository<Restaurant> {
   }
 
   async updateForUser(userId: string, dto: UpdateRestaurantDto): Promise<Restaurant | null> {
-    const { mediaIds, ...fields } = dto;
-    const restaurant = await this.findOne({ user: userId }, { populate: ['outlets'] });
+    const { name, mediaIds } = dto;
+    const restaurant = await this.findOne({ user: userId }, { populate: ['outlets', 'medias'] });
     if (!restaurant) return null;
 
-    this.em.assign(restaurant, fields);
-    if (mediaIds !== undefined) restaurant.mediaIds = mediaIds;
+    if (name !== undefined) restaurant.name = name;
+    if (mediaIds !== undefined)
+      restaurant.medias.set(mediaIds.map((id) => this.em.getReference(Media, id)));
 
     await this.em.flush();
     return this.loadWithMedias(restaurant);
@@ -230,13 +231,7 @@ export class RestaurantRepository extends EntityRepository<Restaurant> {
   }
 
   private async loadMediasForMany(restaurants: Restaurant[]): Promise<void> {
-    const mediaIds = restaurants.flatMap((r) => r.mediaIds ?? []);
-    const found = mediaIds.length ? await this.em.find(Media, { id: { $in: mediaIds } }) : [];
-    for (const restaurant of restaurants) {
-      restaurant.medias = (restaurant.mediaIds ?? [])
-        .map((id) => found.find((m) => m.id === id)!)
-        .filter(Boolean);
-    }
+    await this.em.populate(restaurants, ['medias']);
   }
 }
 

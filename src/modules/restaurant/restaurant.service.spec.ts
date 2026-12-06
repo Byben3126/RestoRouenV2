@@ -13,7 +13,6 @@ function makeRestaurant(overrides: Record<string, unknown> = {}): Partial<Restau
   return {
     id: 'resto-1',
     name: 'Le Bistrot',
-    mediaIds: [],
     ...overrides,
   };
 }

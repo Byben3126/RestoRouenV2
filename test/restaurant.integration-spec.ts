@@ -6,6 +6,7 @@ import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import request from 'supertest';
 
 import { User } from '../src/modules/auth/entities/user.entity';
+import { Media, MediaStatus } from '../src/modules/media/entities/media.entity';
 import { Outlet } from '../src/modules/restaurant/entities/outlet.entity';
 import { Restaurant } from '../src/modules/restaurant/entities/restaurant.entity';
 import { SubscriptionService } from '../src/modules/subscription/subscription.service';
@@ -162,6 +163,36 @@ describe('RestaurantController (integration)', () => {
 
       expect(res.body.name).toBe('Autre Nom');
       expect(res.body.medias).toEqual([]);
+    });
+
+    it('keeps medias in the order given', async () => {
+      const fork = em.fork();
+      const [first, second] = ['a', 'b'].map((name) =>
+        fork.create(Media, {
+          key: `${TEST_USER_ID}/${name}.jpg`,
+          ownerId: TEST_USER_ID,
+          status: MediaStatus.CONFIRMED,
+          createdAt: new Date(),
+        }),
+      );
+      await fork.flush();
+
+      const mediaIdsOf = (body: { medias: { id: string }[] }) => body.medias.map((m) => m.id);
+      for (const order of [
+        [second.id, first.id],
+        [first.id, second.id],
+      ]) {
+        const res = await request(app.getHttpServer())
+          .patch('/restaurant/me')
+          .send({ mediaIds: order })
+          .expect(200);
+        expect(mediaIdsOf(res.body)).toEqual(order);
+
+        const me = await request(app.getHttpServer()).get('/restaurant/me').expect(200);
+        expect(mediaIdsOf(me.body)).toEqual(order);
+      }
+
+      await fork.nativeDelete(Media, { ownerId: TEST_USER_ID });
     });
   });
 
