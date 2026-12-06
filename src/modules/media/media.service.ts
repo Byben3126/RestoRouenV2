@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 
 import { RequiredEntityData } from '@mikro-orm/core';
 import { InjectRepository } from '@mikro-orm/nestjs';
@@ -45,6 +45,8 @@ export class MediaService {
     });
 
     if (!media) throw new NotFoundException('Media not found');
+    if (!(await this.s3Service.exists(media.key)))
+      throw new BadRequestException('File not uploaded');
 
     media.status = MediaStatus.CONFIRMED;
     await this.mediaRepository.getEntityManager().flush();
