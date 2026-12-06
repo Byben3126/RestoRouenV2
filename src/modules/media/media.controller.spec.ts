@@ -20,7 +20,7 @@ describe('MediaController', () => {
   });
 
   it('requests an upload for the current owner', async () => {
-    const dto = { mimeType: 'image/jpeg', size: 1234 };
+    const dto = { mimeType: 'image/jpeg' as const, size: 1234 };
     mockMediaService.requestUpload.mockResolvedValue({ mediaId: 'm1', uploadUrl: 'u' });
 
     await expect(controller.requestUpload('owner-1', dto)).resolves.toEqual({
