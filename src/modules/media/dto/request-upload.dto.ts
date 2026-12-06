@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import { IsNumber, IsOptional, IsString, Max } from 'class-validator';
+import { IsInt, IsString, Max, Min } from 'class-validator';
 
 const MB = 1024 * 1024;
 
@@ -9,9 +9,9 @@ export class RequestUploadDto {
   @IsString()
   mimeType!: string;
 
-  @ApiProperty({ example: 2097152, required: false, description: 'Taille en bytes (max 10 Mo)' })
-  @IsOptional()
-  @IsNumber()
+  @ApiProperty({ example: 2097152, description: 'Taille en bytes (max 10 Mo)' })
+  @IsInt()
+  @Min(1)
   @Max(10 * MB)
-  size?: number;
+  size!: number;
 }
