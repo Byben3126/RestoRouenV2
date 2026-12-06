@@ -1,6 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
-import { HeadObjectCommand, NotFound, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectsCommand,
+  HeadObjectCommand,
+  NotFound,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 @Injectable()
@@ -41,6 +47,21 @@ export class S3Service {
     } catch (error) {
       if (error instanceof NotFound) return false;
       throw error;
+    }
+  }
+
+  async deleteMany(keys: string[]): Promise<void> {
+    for (let start = 0; start < keys.length; start += 1000) {
+      const { Errors } = await this.client.send(
+        new DeleteObjectsCommand({
+          Bucket: this.bucket,
+          Delete: {
+            Objects: keys.slice(start, start + 1000).map((Key) => ({ Key })),
+            Quiet: true,
+          },
+        }),
+      );
+      if (Errors?.length) throw new Error(`S3 delete failed: ${Errors[0].Key} ${Errors[0].Code}`);
     }
   }
 

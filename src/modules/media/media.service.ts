@@ -11,6 +11,8 @@ import { Media, MediaStatus } from './entities/media.entity';
 import { MediaRepository } from './repositories/media.repository';
 import { S3Service } from './s3.service';
 
+const ORPHAN_RETENTION_MS = 24 * 60 * 60 * 1000;
+
 @Injectable()
 export class MediaService {
   constructor(
@@ -51,5 +53,14 @@ export class MediaService {
     await this.mediaRepository.getEntityManager().flush();
 
     return { url: this.s3Service.getCloudfrontUrl(media.key) };
+  }
+
+  async purgeOrphans(): Promise<number> {
+    const before = new Date(Date.now() - ORPHAN_RETENTION_MS);
+    const orphans = await this.mediaRepository.findOrphansCreatedBefore(before);
+    if (!orphans.length) return 0;
+
+    await this.s3Service.deleteMany(orphans.map((media) => media.key));
+    return this.mediaRepository.nativeDelete({ id: { $in: orphans.map((media) => media.id) } });
   }
 }
