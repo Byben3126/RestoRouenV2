@@ -26,7 +26,10 @@ export class S3Service {
       ContentType: mimeType,
     });
 
-    return getSignedUrl(this.client, command, { expiresIn: 300 });
+    return getSignedUrl(this.client, command, {
+      expiresIn: 300,
+      signableHeaders: new Set(['content-type']),
+    });
   }
 
   getCloudfrontUrl(key: string): string {

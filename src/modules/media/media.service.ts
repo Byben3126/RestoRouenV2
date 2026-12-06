@@ -5,7 +5,7 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import { randomUUID } from 'crypto';
 
 import { ConfirmResponseDto } from './dto/confirm-response.dto';
-import { RequestUploadDto } from './dto/request-upload.dto';
+import { MEDIA_EXTENSIONS, RequestUploadDto } from './dto/request-upload.dto';
 import { UploadResponseDto } from './dto/upload-response.dto';
 import { Media, MediaStatus } from './entities/media.entity';
 import { MediaRepository } from './repositories/media.repository';
@@ -20,8 +20,7 @@ export class MediaService {
   ) {}
 
   async requestUpload(ownerId: string, dto: RequestUploadDto): Promise<UploadResponseDto> {
-    const ext = dto.mimeType.split('/')[1] ?? 'bin';
-    const key = `${ownerId}/${randomUUID()}.${ext}`;
+    const key = `${ownerId}/${randomUUID()}.${MEDIA_EXTENSIONS[dto.mimeType]}`;
 
     const media = this.mediaRepository.create({
       key,
