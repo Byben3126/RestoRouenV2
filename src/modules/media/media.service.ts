@@ -31,7 +31,7 @@ export class MediaService {
 
     await this.mediaRepository.getEntityManager().flush();
 
-    const uploadUrl = await this.s3Service.getPresignedUploadUrl(key, dto.mimeType);
+    const uploadUrl = await this.s3Service.getPresignedUploadUrl(key, dto.mimeType, dto.size);
 
     return { mediaId: media.id, uploadUrl };
   }

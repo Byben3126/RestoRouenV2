@@ -20,11 +20,12 @@ export class S3Service {
     this.bucket = process.env.S3_BUCKET!;
   }
 
-  async getPresignedUploadUrl(key: string, mimeType: string): Promise<string> {
+  async getPresignedUploadUrl(key: string, mimeType: string, size: number): Promise<string> {
     const command = new PutObjectCommand({
       Bucket: this.bucket,
       Key: key,
       ContentType: mimeType,
+      ContentLength: size,
     });
 
     return getSignedUrl(this.client, command, {
