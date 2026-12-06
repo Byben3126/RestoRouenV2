@@ -73,7 +73,9 @@ export const auth = (orm: MikroORM, services?: AuthServices) =>
     },
     socialProviders: {
       google: {
-        clientId: process.env.GOOGLE_CLIENT_ID!,
+        clientId: [process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_IOS_CLIENT_ID].filter(
+          (id): id is string => !!id,
+        ),
         clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
         redirectURI: `${process.env.API_URL}/auth/callback/google`,
       },
