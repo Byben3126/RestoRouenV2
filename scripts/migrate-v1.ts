@@ -10,11 +10,13 @@
  *
  * Ids V2 : UUID v5 de « table V1:id » (users:42) ; le même id V1 donne toujours le même UUID.
  * Mots de passe : le hash bcrypt de la V1 est gardé, Better Auth le vérifie (voir auth.ts).
- * Non migrés : abonnements, ids clients Stripe, notifications, images, sessions et codes
- * (les utilisateurs se reconnectent).
+ * Non migrés : abonnements, ids clients Stripe, notifications, sessions et codes
+ * (les utilisateurs se reconnectent). Images des restaurants : scripts/migrate-v1-images.ts.
  */
-import { createHash, randomBytes } from 'crypto';
+import { randomBytes } from 'crypto';
 import { Client, types } from 'pg';
+
+import { v2Id } from './v1-ids';
 
 // Les dates sans fuseau de la V1 (customerpromotion) sont lues en UTC
 process.env.TZ = 'UTC';
@@ -23,21 +25,6 @@ types.setTypeParser(1082, (value: string) => value);
 
 const INACTIVE_THRESHOLD_DAYS = Number(process.env.INACTIVE_THRESHOLD_DAYS ?? 30);
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-// ── Ids ───────────────────────────────────────────────────────────────────────
-
-/** Espace de noms des UUID v5 de la migration : ne jamais le changer après un premier --run */
-const NAMESPACE = Buffer.from('3c1f6b52a8e44d0e9b7a51c2f0d8e6a4', 'hex');
-
-function uuidV5(name: string): string {
-  const hash = createHash('sha1').update(NAMESPACE).update(name).digest();
-  hash[6] = (hash[6] & 0x0f) | 0x50;
-  hash[8] = (hash[8] & 0x3f) | 0x80;
-  const hex = hash.subarray(0, 16).toString('hex');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-}
-
-const v2Id = (v1Table: string, v1Id: number) => uuidV5(`${v1Table}:${v1Id}`);
 
 // ── Lignes V1 ─────────────────────────────────────────────────────────────────
 
@@ -334,10 +321,6 @@ function transform(v1: Awaited<ReturnType<typeof readV1>>, report: Report) {
     const id = v2Id('restaurant', r.id);
     restaurantIds.set(r.id, id);
 
-    const images = parseImages(r.images);
-    if (images.length)
-      report.warn('images à re-téléverser', `restaurant ${r.id} (${images.length})`);
-
     rows.restaurant.push({
       id,
       user_id: userId,
@@ -513,15 +496,6 @@ function transform(v1: Awaited<ReturnType<typeof readV1>>, report: Report) {
   }
 
   return rows;
-}
-
-function parseImages(images: string | null): string[] {
-  try {
-    const parsed: unknown = JSON.parse(images ?? '[]');
-    return Array.isArray(parsed) ? (parsed as string[]) : [];
-  } catch {
-    return [];
-  }
 }
 
 // ── Écriture ──────────────────────────────────────────────────────────────────
