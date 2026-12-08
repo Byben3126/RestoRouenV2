@@ -1,0 +1,13 @@
+
+read -s "PW?Mot de passe V1 : "; echo
+V1_DATABASE_URL="postgresql://clement:$PW@127.0.0.1:5432/mydb" \
+V1_API_URL=https://api.restorouen.fr/api \
+DATABASE_URL="$(grep ^DATABASE_URL= .env | cut -d= -f2- | sed 's/localhost/127.0.0.1/')" \
+npx ts-node scripts/migrate-v1-images.ts --run  
+
+
+read -s "PW?Mot de passe V1 : "; echo
+V1_DATABASE_URL="postgresql://clement:$PW@127.0.0.1:5432/mydb" \
+V1_API_URL=https://api.restorouen.fr/api \
+DATABASE_URL="$(grep ^DATABASE_URL= .env | cut -d= -f2- | sed 's/localhost/127.0.0.1/')" \
+npx ts-node scripts/migrate-v1-images.ts --check
