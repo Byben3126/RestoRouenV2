@@ -1,13 +1,28 @@
+read "V1_USER?Utilisateur V1 [clement] : "; V1_USER=${V1_USER:-clement}
+read "V1_PORT?Port V1 [5432] : "; V1_PORT=${V1_PORT:-5432}
+read "V1_DB?Base V1 [mydb] : "; V1_DB=${V1_DB:-mydb}
+read -s "V1_PW?Mot de passe V1 : "; echo
+read "V2_USER?Utilisateur V2 [root] : "; V2_USER=${V2_USER:-root}
+read "V2_PORT?Port V2 [5436] : "; V2_PORT=${V2_PORT:-5436}
+read "V2_DB?Base V2 [mydb] : "; V2_DB=${V2_DB:-mydb}
+read -s "V2_PW?Mot de passe V2 : "; echo
+read "MODE?Mode (--check / --run) [--check] : "; MODE=${MODE:---check}
+V1_DATABASE_URL="postgresql://$V1_USER:$V1_PW@127.0.0.1:$V1_PORT/$V1_DB" \
+DATABASE_URL="postgresql://$V2_USER:$V2_PW@127.0.0.1:$V2_PORT/$V2_DB" \
+npx ts-node scripts/migrate-v1.ts $MODE
 
-read -s "PW?Mot de passe V1 : "; echo
-V1_DATABASE_URL="postgresql://clement:$PW@127.0.0.1:5432/mydb" \
+
+
+read "V1_USER?Utilisateur V1 [clement] : "; V1_USER=${V1_USER:-clement}
+read "V1_PORT?Port V1 [5432] : "; V1_PORT=${V1_PORT:-5432}
+read "V1_DB?Base V1 [mydb] : "; V1_DB=${V1_DB:-mydb}
+read -s "V1_PW?Mot de passe V1 : "; echo
+read "V2_USER?Utilisateur V2 [root] : "; V2_USER=${V2_USER:-root}
+read "V2_PORT?Port V2 [5436] : "; V2_PORT=${V2_PORT:-5436}
+read "V2_DB?Base V2 [mydb] : "; V2_DB=${V2_DB:-mydb}
+read -s "V2_PW?Mot de passe V2 : "; echo
+read "MODE?Mode (--check / --run) [--check] : "; MODE=${MODE:---check}
+V1_DATABASE_URL="postgresql://$V1_USER:$V1_PW@127.0.0.1:$V1_PORT/$V1_DB" \
 V1_API_URL=https://api.restorouen.fr/api \
-DATABASE_URL="$(grep ^DATABASE_URL= .env | cut -d= -f2- | sed 's/localhost/127.0.0.1/')" \
-npx ts-node scripts/migrate-v1-images.ts --run  
-
-
-read -s "PW?Mot de passe V1 : "; echo
-V1_DATABASE_URL="postgresql://clement:$PW@127.0.0.1:5432/mydb" \
-V1_API_URL=https://api.restorouen.fr/api \
-DATABASE_URL="$(grep ^DATABASE_URL= .env | cut -d= -f2- | sed 's/localhost/127.0.0.1/')" \
-npx ts-node scripts/migrate-v1-images.ts --check
+DATABASE_URL="postgresql://$V2_USER:$V2_PW@127.0.0.1:$V2_PORT/$V2_DB" \
+npx ts-node scripts/migrate-v1-images.ts $MODE
