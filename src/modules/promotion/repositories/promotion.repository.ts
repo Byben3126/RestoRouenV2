@@ -120,6 +120,7 @@ export class PromotionRepository extends EntityRepository<Promotion> {
         offset: (page - 1) * limit,
       },
     );
+    await this.em.populate(items, ['restaurant.medias']);
     return { items, total };
   }
 
@@ -174,6 +175,7 @@ export class PromotionRepository extends EntityRepository<Promotion> {
         offset: (page - 1) * limit,
       },
     );
+    await this.em.populate(items, ['restaurant.medias']);
     return { items, total };
   }
 

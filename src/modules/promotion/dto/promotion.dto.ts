@@ -2,7 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { Exclude, Expose, Transform, plainToInstance } from 'class-transformer';
 
+import { MediaDto } from '../../../common/dto/media.dto';
 import { CustomerDto } from '../../customer/dto/customer.dto';
+import type { Restaurant } from '../../restaurant/entities/restaurant.entity';
 import { Promotion, PromotionAudience, PromotionStatus } from '../entities/promotion.entity';
 
 @Exclude()
@@ -34,6 +36,14 @@ export class PromotionDto {
 export class PromotionRestaurantDto {
   @Expose() id!: string;
   @Expose() name!: string;
+
+  @Expose()
+  @Transform(({ obj }: { obj: Restaurant }) =>
+    plainToInstance(MediaDto, obj.medias.isInitialized() ? obj.medias.getItems() : [], {
+      excludeExtraneousValues: true,
+    }),
+  )
+  medias!: MediaDto[];
 }
 
 /** Promotion vue par un client, tous restaurants confondus : on indique de quel restaurant elle vient */
