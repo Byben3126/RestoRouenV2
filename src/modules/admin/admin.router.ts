@@ -35,7 +35,9 @@ export async function createAdminRouter(orm: MikroORM): Promise<Router> {
           actions: {
             show: {
               after: (response: RecordActionResponse) => {
-                response.record.params.hubrise = hubriseConnectLink(response.record.id);
+                response.record.params.hubrise = response.record.params.hubriseLocationId
+                  ? hubriseDisconnectLink(response.record.id)
+                  : hubriseConnectLink(response.record.id);
                 return response;
               },
             },
@@ -84,4 +86,8 @@ function hubriseConnectLink(outletId: string): string {
     scope: 'location[orders.read]',
   });
   return `<a href="https://manager.hubrise.com/oauth2/v1/authorize?${params.toString()}" target="_blank">Connecter HubRise</a>`;
+}
+
+function hubriseDisconnectLink(outletId: string): string {
+  return `<a href="/admin/hubrise-disconnect/${encodeURIComponent(outletId)}">Déconnecter HubRise</a>`;
 }

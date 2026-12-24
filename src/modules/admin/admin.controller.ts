@@ -7,6 +7,7 @@ import {
   Inject,
   Next,
   Param,
+  ParseUUIDPipe,
   Req,
   Res,
   UseGuards,
@@ -20,6 +21,7 @@ import type { NextFunction, Request, Response, Router } from 'express';
 import QRCode from 'qrcode';
 
 import type { auth } from '../auth/auth';
+import { HubriseService } from '../hubrise/hubrise.service';
 import { ADMIN_ROUTER } from './admin.router';
 import { AdminTwoFactorGuard } from './guards/admin-two-factor.guard';
 
@@ -50,6 +52,7 @@ export class AdminController {
   constructor(
     @Inject(ADMIN_ROUTER) private readonly adminRouter: Router,
     private readonly authService: AuthService<ReturnType<typeof auth>>,
+    private readonly hubriseService: HubriseService,
   ) {}
 
   /**
@@ -111,6 +114,18 @@ export class AdminController {
   <p><a href="${link}">Ouvrir dans l'app</a></p>
 </body>
 </html>`);
+  }
+
+  @Get('hubrise-disconnect/:outletId')
+  async hubriseDisconnect(
+    @Param('outletId', ParseUUIDPipe) outletId: string,
+    @Req() req: Request,
+    @Res() res: Response,
+  ) {
+    if (!isFromAdminPanel(req)) throw new ForbiddenException('Open this link from the admin panel');
+
+    await this.hubriseService.disconnect(outletId);
+    res.redirect(`/admin/resources/Outlet/records/${outletId}/show`);
   }
 
   @All(['', '*path'])

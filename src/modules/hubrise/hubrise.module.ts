@@ -25,5 +25,6 @@ import { UserOrderController } from './user-order.controller';
   ],
   controllers: [HubriseController, OrderController, UserOrderController],
   providers: [HubriseService, OrderService],
+  exports: [HubriseService],
 })
 export class HubriseModule {}

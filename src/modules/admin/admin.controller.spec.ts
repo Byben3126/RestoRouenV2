@@ -20,6 +20,7 @@ describe('AdminController', () => {
       {
         api: { impersonateUser },
       } as unknown as ConstructorParameters<typeof AdminController>[1],
+      {} as ConstructorParameters<typeof AdminController>[2],
     );
   });
 

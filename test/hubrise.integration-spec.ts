@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 
+import { RequestContext } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { AuthService as BetterAuthService } from '@thallesp/nestjs-better-auth';
 import { createHmac } from 'crypto';
@@ -7,6 +8,7 @@ import nock from 'nock';
 import request from 'supertest';
 
 import { Order } from '../src/modules/hubrise/entities';
+import { HubriseService } from '../src/modules/hubrise/hubrise.service';
 import { Outlet } from '../src/modules/restaurant/entities/outlet.entity';
 import { Restaurant } from '../src/modules/restaurant/entities/restaurant.entity';
 import { cleanBaseFixtures, createTestApp, seedBaseFixtures } from './helpers/app.helper';
@@ -90,6 +92,49 @@ describe('HubriseController (integration)', () => {
       .get('/hubrize/oauth/callback/00000000-0000-4000-8000-000000000000')
       .query({ code: 'the-code' })
       .expect(404);
+  });
+
+  describe('disconnect', () => {
+    const connect = () =>
+      em
+        .fork()
+        .nativeUpdate(
+          Outlet,
+          { id: outletId },
+          { hubriseAccessToken: 'the-token', hubriseLocationId: 'loc-1' },
+        );
+    const disconnect = () =>
+      RequestContext.create(em, () => app.get(HubriseService).disconnect(outletId));
+    const expectDisconnected = async () => {
+      const outlet = await em.fork().findOneOrFail(Outlet, outletId);
+      expect(outlet.hubriseAccessToken).toBeNull();
+      expect(outlet.hubriseLocationId).toBeNull();
+    };
+
+    it('deletes the callback, revokes the token and forgets the location', async () => {
+      await connect();
+      nock('https://api.hubrise.com/v1', { reqheaders: { 'X-Access-Token': 'the-token' } })
+        .delete('/callback')
+        .reply(200, {});
+      nock('https://manager.hubrise.com')
+        .post('/oauth2/v1/revoke', 'token=the-token')
+        .basicAuth({ user: 'client-id', pass: 'client-secret' })
+        .reply(200, {});
+
+      await disconnect();
+
+      await expectDisconnected();
+    });
+
+    it('forgets the location when HubRise already revoked the token', async () => {
+      await connect();
+      nock('https://api.hubrise.com/v1').delete('/callback').reply(401, {});
+      nock('https://manager.hubrise.com').post('/oauth2/v1/revoke').reply(401, {});
+
+      await disconnect();
+
+      await expectDisconnected();
+    });
   });
 
   describe('POST /hubrize/order/:outletId', () => {
